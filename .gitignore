@@ -1,0 +1,41 @@
+# ===== Dependencies =====
+node_modules/
+
+# ===== Environment files (IMPORTANT) =====
+.env
+.env.local
+.env.development
+.env.production
+.env.test
+
+# ===== Next.js =====
+.next/
+out/
+build/
+
+# ===== Logs =====
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===== OS files =====
+.DS_Store
+Thumbs.db
+
+# ===== Editor settings =====
+.vscode/
+.idea/
+
+# ===== Uploads / temp =====
+uploads/
+tmp/
+temp/
+
+# ===== Coverage / cache =====
+coverage/
+.cache/
+
+# ===== Optional (comment if needed) =====
+# package-lock.json
+dist/

@@ -4,12 +4,20 @@ const EventSchema = new mongoose.Schema({
     title: { type: String, required: true },
     description: { type: String, required: true },
     date: { type: Date, required: true },
-    location: { type: String, required: true },
-    organizer: { type: String, required: true }, // e.g., Department Name or Club
+
+    venue: { type: String, required: true },  // CHANGED
+
+    registrationLink: { type: String },       // ADDED
+    maxAttendees: { type: Number },           // ADDED
+
     departmentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Department' },
-    certificateUrl: { type: String }, // URL to the uploaded certificate template/file
+
+    certificateUrl: { type: String },
+
     status: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'pending' },
+
     submittedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+
     createdAt: { type: Date, default: Date.now }
 });
 

@@ -4,22 +4,34 @@ import api from '../../lib/api';
 
 export default function CreateEventPage() {
     const router = useRouter();
+
     const [formData, setFormData] = useState({
         title: '',
         description: '',
         date: '',
         venue: '',
         registrationLink: '',
-        maxAttendees: ''
+        maxAttendees: '',
+        departmentId: ''
     });
+
+    const [departments, setDepartments] = useState([]);
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
+    // Only faculty/admin can create events
     useEffect(() => {
         const user = JSON.parse(localStorage.getItem('user') || '{}');
         if (user.role !== 'faculty' && user.role !== 'admin') {
             router.push('/');
         }
+    }, []);
+
+    // Fetch departments
+    useEffect(() => {
+        api.get('/departments')
+            .then(res => setDepartments(res.data))
+            .catch(() => console.log('Failed to load departments'));
     }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -30,7 +42,7 @@ export default function CreateEventPage() {
         try {
             await api.post('/events', formData);
             alert('Event created successfully!');
-            router.push('/events');
+            router.push('/events/browse');
         } catch (err: any) {
             setError(err.response?.data?.message || 'Failed to create event');
         } finally {
@@ -41,7 +53,9 @@ export default function CreateEventPage() {
     return (
         <div className="min-h-screen bg-gray-50 py-12">
             <div className="max-w-2xl mx-auto px-4">
-                <h1 className="text-3xl font-bold text-gray-900 mb-8">Create New Event</h1>
+                <h1 className="text-3xl font-bold text-gray-900 mb-8">
+                    Create New Event
+                </h1>
 
                 {error && (
                     <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
@@ -50,6 +64,8 @@ export default function CreateEventPage() {
                 )}
 
                 <form onSubmit={handleSubmit} className="bg-white p-8 rounded-lg shadow space-y-6">
+
+                    {/* Title */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                             Event Title *
@@ -63,6 +79,7 @@ export default function CreateEventPage() {
                         />
                     </div>
 
+                    {/* Description */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                             Description *
@@ -76,6 +93,7 @@ export default function CreateEventPage() {
                         />
                     </div>
 
+                    {/* Date & Time */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                             Date & Time *
@@ -89,6 +107,7 @@ export default function CreateEventPage() {
                         />
                     </div>
 
+                    {/* Venue */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                             Venue *
@@ -102,6 +121,27 @@ export default function CreateEventPage() {
                         />
                     </div>
 
+                    {/* Department */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Department *
+                        </label>
+                        <select
+                            value={formData.departmentId}
+                            onChange={(e) => setFormData({ ...formData, departmentId: e.target.value })}
+                            className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            required
+                        >
+                            <option value="">Select Department</option>
+                            {departments.map((d: any) => (
+                                <option key={d._id} value={d._id}>
+                                    {d.name}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    {/* Registration Link */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                             Registration Link (Optional)
@@ -115,6 +155,7 @@ export default function CreateEventPage() {
                         />
                     </div>
 
+                    {/* Max Attendees */}
                     <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                             Max Attendees (Optional)
@@ -128,6 +169,7 @@ export default function CreateEventPage() {
                         />
                     </div>
 
+                    {/* Buttons */}
                     <div className="flex gap-4">
                         <button
                             type="submit"
@@ -144,6 +186,7 @@ export default function CreateEventPage() {
                             Cancel
                         </button>
                     </div>
+
                 </form>
             </div>
         </div>
